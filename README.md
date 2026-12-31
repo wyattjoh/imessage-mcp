@@ -149,6 +149,17 @@ The process needs read access to the custom file. If Deno does not have permissi
    - Returns contact info with phone numbers and email addresses that can be used as handle parameters
    - Searches directly in the macOS AddressBook database for better performance and reliability
 
+### Tool Annotations
+
+Every tool only reads local databases, and advertises this to MCP clients with the same annotations:
+
+| Annotation        | Value   |
+| ----------------- | ------- |
+| `readOnlyHint`    | `true`  |
+| `destructiveHint` | `false` |
+| `idempotentHint`  | `true`  |
+| `openWorldHint`   | `false` |
+
 ### Pagination Examples
 
 All tools now support pagination using `limit` and `offset` parameters and return pagination metadata:

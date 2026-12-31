@@ -2,6 +2,7 @@
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import type { ToolAnnotations } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import {
   getChats,
@@ -140,6 +141,14 @@ const SearchContactsSchema = z.object({
     .describe("Number of contacts to skip for pagination (default: 0)"),
 });
 
+// Every tool only queries local SQLite databases and never modifies them.
+const READ_ONLY_ANNOTATIONS: ToolAnnotations = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+};
+
 const createServer = () => {
   const server = new McpServer({
     name: "imessage",
@@ -153,6 +162,7 @@ const createServer = () => {
     "search_messages",
     "Search iMessage messages with various filters. Use 'search_contacts' first to get handle IDs for specific contacts. Handle parameter accepts phone numbers like '+15551234' or email addresses, NOT contact names. CRITICAL: Results are paginated - for summaries, analysis, or complete conversation history, you MUST paginate through ALL results by checking 'hasMore' field and using 'offset' parameter until hasMore=false. Partial data will lead to incomplete analysis.",
     SearchMessagesSchema.shape,
+    READ_ONLY_ANNOTATIONS,
     (args) => {
       try {
         const options = {
@@ -193,6 +203,7 @@ const createServer = () => {
     "get_recent_messages",
     "Get the most recent iMessages across all conversations, ordered by date (newest first). CRITICAL: Results are paginated - for comprehensive analysis or complete recent activity overview, you MUST paginate through ALL results by checking 'hasMore' field and using 'offset' parameter until hasMore=false.",
     GetRecentMessagesSchema.shape,
+    READ_ONLY_ANNOTATIONS,
     (args) => {
       try {
         const result = getRecentMessages(
@@ -228,6 +239,7 @@ const createServer = () => {
     "get_chats",
     "Get list of iMessage chats/conversations ordered by most recent activity. Returns chat GUIDs that can be used with 'get_messages_from_chat'. CRITICAL: Results are paginated - for complete chat listing or comprehensive conversation overview, you MUST paginate through ALL results by checking 'hasMore' field and using 'offset' parameter until hasMore=false.",
     GetChatsSchema.shape,
+    READ_ONLY_ANNOTATIONS,
     (args) => {
       try {
         const result = getChats(messagesDatabase, args.limit, args.offset);
@@ -259,6 +271,7 @@ const createServer = () => {
     "get_handles",
     "Get list of all contacts/handles (phone numbers, email addresses) that have sent or received iMessages. Returns handle IDs that can be used with 'search_messages'. CRITICAL: Results are paginated - for complete contact listing or comprehensive handle overview, you MUST paginate through ALL results by checking 'hasMore' field and using 'offset' parameter until hasMore=false.",
     GetHandlesSchema.shape,
+    READ_ONLY_ANNOTATIONS,
     (args) => {
       try {
         const result = getHandles(messagesDatabase, args.limit, args.offset);
@@ -290,6 +303,7 @@ const createServer = () => {
     "get_messages_from_chat",
     "Get messages from a specific chat/conversation using the chat GUID (obtained from 'get_chats'). Returns messages ordered by date (newest first). CRITICAL: Results are paginated - for complete chat history, conversation analysis, or summaries, you MUST paginate through ALL results by checking 'hasMore' field and using 'offset' parameter until hasMore=false. Partial data will lead to incomplete analysis.",
     GetMessagesFromChatSchema.shape,
+    READ_ONLY_ANNOTATIONS,
     (args) => {
       try {
         const result = getMessagesFromChat(
@@ -326,6 +340,7 @@ const createServer = () => {
     "search_contacts",
     "Search for contacts by first name and optional last name. Use this FIRST when searching for messages from a specific person - it returns the phone number that can be used as the 'handle' parameter in 'search_messages'. Example: search for firstName='John' lastName='Smith' to get his phone number, then use that phone number in search_messages. If lastName is omitted, searches across all name fields. CRITICAL: Results are paginated - for complete contact search results, check 'hasMore' field and use 'offset' parameter until hasMore=false.",
     SearchContactsSchema.shape,
+    READ_ONLY_ANNOTATIONS,
     (args) => {
       try {
         const result = searchContactsByName(
