@@ -149,6 +149,14 @@ const READ_ONLY_ANNOTATIONS: ToolAnnotations = {
   openWorldHint: false,
 };
 
+// Message and chat content is written by other people, so it is untrusted input
+// that could carry prompt injections. Flag it as open world so clients can treat
+// it with caution.
+const UNTRUSTED_CONTENT_ANNOTATIONS: ToolAnnotations = {
+  ...READ_ONLY_ANNOTATIONS,
+  openWorldHint: true,
+};
+
 const createServer = () => {
   const server = new McpServer({
     name: "imessage",
@@ -162,7 +170,7 @@ const createServer = () => {
     "search_messages",
     "Search iMessage messages with various filters. Use 'search_contacts' first to get handle IDs for specific contacts. Handle parameter accepts phone numbers like '+15551234' or email addresses, NOT contact names. CRITICAL: Results are paginated - for summaries, analysis, or complete conversation history, you MUST paginate through ALL results by checking 'hasMore' field and using 'offset' parameter until hasMore=false. Partial data will lead to incomplete analysis.",
     SearchMessagesSchema.shape,
-    READ_ONLY_ANNOTATIONS,
+    UNTRUSTED_CONTENT_ANNOTATIONS,
     (args) => {
       try {
         const options = {
@@ -203,7 +211,7 @@ const createServer = () => {
     "get_recent_messages",
     "Get the most recent iMessages across all conversations, ordered by date (newest first). CRITICAL: Results are paginated - for comprehensive analysis or complete recent activity overview, you MUST paginate through ALL results by checking 'hasMore' field and using 'offset' parameter until hasMore=false.",
     GetRecentMessagesSchema.shape,
-    READ_ONLY_ANNOTATIONS,
+    UNTRUSTED_CONTENT_ANNOTATIONS,
     (args) => {
       try {
         const result = getRecentMessages(
@@ -239,7 +247,7 @@ const createServer = () => {
     "get_chats",
     "Get list of iMessage chats/conversations ordered by most recent activity. Returns chat GUIDs that can be used with 'get_messages_from_chat'. CRITICAL: Results are paginated - for complete chat listing or comprehensive conversation overview, you MUST paginate through ALL results by checking 'hasMore' field and using 'offset' parameter until hasMore=false.",
     GetChatsSchema.shape,
-    READ_ONLY_ANNOTATIONS,
+    UNTRUSTED_CONTENT_ANNOTATIONS,
     (args) => {
       try {
         const result = getChats(messagesDatabase, args.limit, args.offset);
@@ -303,7 +311,7 @@ const createServer = () => {
     "get_messages_from_chat",
     "Get messages from a specific chat/conversation using the chat GUID (obtained from 'get_chats'). Returns messages ordered by date (newest first). CRITICAL: Results are paginated - for complete chat history, conversation analysis, or summaries, you MUST paginate through ALL results by checking 'hasMore' field and using 'offset' parameter until hasMore=false. Partial data will lead to incomplete analysis.",
     GetMessagesFromChatSchema.shape,
-    READ_ONLY_ANNOTATIONS,
+    UNTRUSTED_CONTENT_ANNOTATIONS,
     (args) => {
       try {
         const result = getMessagesFromChat(

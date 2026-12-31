@@ -151,14 +151,14 @@ The process needs read access to the custom file. If Deno does not have permissi
 
 ### Tool Annotations
 
-Every tool only reads local databases, and advertises this to MCP clients with the same annotations:
+Every tool only reads local databases, and advertises this to MCP clients with `readOnlyHint: true`, `destructiveHint: false` and `idempotentHint: true`.
 
-| Annotation        | Value   |
-| ----------------- | ------- |
-| `readOnlyHint`    | `true`  |
-| `destructiveHint` | `false` |
-| `idempotentHint`  | `true`  |
-| `openWorldHint`   | `false` |
+`openWorldHint` depends on what the tool returns. Message and chat content is written by other people, so it is untrusted input that could carry prompt injections:
+
+| Tools                                                                           | `openWorldHint` |
+| ------------------------------------------------------------------------------- | --------------- |
+| `search_messages`, `get_recent_messages`, `get_chats`, `get_messages_from_chat` | `true`          |
+| `get_handles`, `search_contacts`                                                | `false`         |
 
 ### Pagination Examples
 
