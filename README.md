@@ -149,6 +149,17 @@ The process needs read access to the custom file. If Deno does not have permissi
    - Returns contact info with phone numbers and email addresses that can be used as handle parameters
    - Searches directly in the macOS AddressBook database for better performance and reliability
 
+### Tool Annotations
+
+Every tool only reads local databases, and advertises this to MCP clients with `readOnlyHint: true`, `destructiveHint: false` and `idempotentHint: true`.
+
+`openWorldHint` depends on what the tool returns. Message and chat content is written by other people, so it is untrusted input that could carry prompt injections:
+
+| Tools                                                                           | `openWorldHint` |
+| ------------------------------------------------------------------------------- | --------------- |
+| `search_messages`, `get_recent_messages`, `get_chats`, `get_messages_from_chat` | `true`          |
+| `get_handles`, `search_contacts`                                                | `false`         |
+
 ### Pagination Examples
 
 All tools now support pagination using `limit` and `offset` parameters and return pagination metadata:
